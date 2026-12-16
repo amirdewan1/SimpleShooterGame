@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>NULL//SHIFT — Developed by Amir Dewan</title>
+<style>
+:root{
+  --cyan:#59f5ff;
+  --pink:#ff437e;
+  --ink:#090b17;
+  --muted:#9eacc9}
+*{
+  box-sizing:border-box}
+html,body{
+  margin:0;
+  width:100%;
+  height:100%;
+  overflow:hidden;
+  background:#090b17;
+  color:#eef7ff;
+  font-family:system-ui,Segoe UI,sans-serif;
+  touch-action:none}
+canvas{
+  display:block;
+  width:100%;
+  height:100%;
+  position:absolute;
+  inset:0}
+#vignette{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 35%,#03040b70 100%)}
+#damage{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  box-shadow:inset 0 0 110px 35px #ff164a;
+  opacity:0;
+  transition:opacity .12s}
+#hud{
+  position:absolute;
+  inset:0;
+  pointer-events:none;
+  display:none;
+  padding:clamp(15px,3vw,38px)}
+.top{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start}
+.brand{
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:4px;
+  color:var(--cyan)}
+.micro{
+  font-size:10px;
+  letter-spacing:2px;
+  color:var(--muted);
+  font-weight:700;
+  text-transform:uppercase}
+.big{
+  font-weight:900;
+  font-size:30px;
+  line-height:1.2;
+  font-variant-numeric:tabular-nums}
+.right{
+  text-align:right}
+.bottom{
+  position:absolute;
+  bottom:clamp(15px,3vw,38px);
+  left:clamp(15px,3vw,38px);
+  right:clamp(15px,3vw,38px);
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end}
+.bar{
+  width:clamp(130px,23vw,260px);
+  height:8px;
+  background:#1b263a;
+  margin-top:7px;
+  transform:skew(-12deg);
+  overflow:hidden}
+.bar>i{
+  display:block;
+  height:100%;
+  width:100%;
+  background:var(--cyan);
+  box-shadow:0 0 12px var(--cyan);
+  transition:width .15s}
+.dashbar{
+  height:4px;
+  margin-top:5px}
+.dashbar>i{
+  background:#a78bfa}
+.ammo{
+  font-size:36px;
+  font-weight:900;
+  line-height:1;
+  letter-spacing:-1px}
+.ammo small{
+  font-size:16px;
+  color:#8e9bb9}
+.center{
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  width:26px;
+  height:26px;
+  display:grid;
+  place-items:center}
+.center:before,.center:after{
+  content:'';
+  position:absolute;
+  background:#caffff;
+  box-shadow:0 0 9px #59f5ff}
+.center:before{
+  width:20px;
+  height:1px}
+.center:after{
+  width:1px;
+  height:20px}
+.center i{
+  width:5px;
+  height:5px;
+  background:#111a2b;
+  border:1px solid white;
+  border-radius:50%;
+  z-index:2}
+.center.hit:before,.center.hit:after{
+  background:#ffcf55;
+  transform:rotate(45deg);
+  height:2px}
+.center.hit:after{
+  width:20px;
+  transform:rotate(-45deg)}
+#announcement{
+  position:absolute;
+  top:23%;
+  left:50%;
+  transform:translateX(-50%);
+  text-align:center;
+  white-space:nowrap;
+  font-size:clamp(18px,3.4vw,36px);
+  font-weight:900;
+  letter-spacing:5px;
+  text-shadow:0 0 24px #67c5ff;
+  opacity:0;
+  transition:opacity .25s}
+#notice{
+  position:absolute;
+  top:59%;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:12px;
+  letter-spacing:3px;
+  font-weight:900;
+  color:#ffe18a;
+  text-shadow:0 0 10px #ffcf55;
+  white-space:nowrap}
+.overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+  background:linear-gradient(115deg,#060915ed,#080b18b8 60%,#060915dd);
+  overflow:auto}
+.panel{
+  width:min(660px,100%);
+  padding:clamp(20px,5vw,52px);
+  border:1px solid #3c586e;
+  background:linear-gradient(135deg,#111b2de8,#080b15ef);
+  box-shadow:0 0 75px #29b6dd16;
+  position:relative}
+.panel:before{
+  content:'';
+  position:absolute;
+  left:-1px;
+  top:-1px;
+  width:70px;
+  height:3px;
+  background:var(--cyan);
+  box-shadow:0 0 15px var(--cyan)}
+.kicker{
+  font-size:11px;
+  letter-spacing:5px;
+  color:var(--cyan);
+  font-weight:800}
+.logo{
+  font-weight:1000;
+  font-size:clamp(40px,9vw,88px);
+  letter-spacing:-.07em;
+  line-height:.95;
+  margin:12px 0 8px;
+  color:#f3faff;
+  text-shadow:4px 4px #1c6073}
+.logo span{
+  color:var(--cyan)}
+h2{
+  font-size:clamp(26px,5vw,46px);
+  margin:9px 0}
+p{
+  color:#b8c7dd;
+  font-size:15px;
+  line-height:1.55;
+  margin:10px 0 20px}
+.keys{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:9px 12px;
+  font-size:12px;
+  color:#acbdd7;
+  margin:19px 0 24px}
+.keys b{
+  color:#e7fbff;
+  font-weight:800}
+button{
+  font:inherit;
+  cursor:pointer;
+  border:0;
+  border-radius:0;
+  background:var(--cyan);
+  color:#06141b;
+  font-weight:900;
+  letter-spacing:2px;
+  padding:15px 22px;
+  width:100%;
+  box-shadow:0 0 28px #59f5ff35}
+button:hover{
+  background:white}
+button.secondary{
+  background:#172538;
+  color:#b7d9eb;
+  box-shadow:none;
+  margin-top:8px;
+  border:1px solid #2f485d}
+.foot{
+  margin-top:14px;
+  font-size:11px;
+  color:#788da8;
+  letter-spacing:1px}
+.hidden{
+  display:none!important}
+.stats{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+  margin:22px 0}
+.stats>div{
+  border-top:1px solid #36566c;
+  padding-top:10px}
+.stats strong{
+  display:block;
+  font-size:29px;
+  color:var(--cyan)}
+#touch{
+  display:none;
+  position:absolute;
+  inset:0;
+  pointer-events:none}
+.touch-on #touch{
+  display:block}
+.touch-on .bottom{
+  bottom:105px}
+.touch-on .keys{
+  display:none}
+#joystick{
+  position:absolute;
+  bottom:19px;
+  left:23px;
+  width:100px;
+  height:100px;
+  border:1px solid #89dfea75;
+  border-radius:50%;
+  background:#0a152b85;
+  pointer-events:auto;
+  touch-action:none}
+#stick{
+  width:40px;
+  height:40px;
+  position:absolute;
+  top:29px;
+  left:29px;
+  border-radius:50%;
+  background:#59f5ff70;
+  border:1px solid #a5faff}
+.touchbtn{
+  position:absolute;
+  width:70px;
+  height:70px;
+  border-radius:50%;
+  padding:0;
+  bottom:20px;
+  right:22px;
+  pointer-events:auto;
+  font-size:10px;
+  letter-spacing:1px;
+  background:#59f5ff90;
+  border:1px solid #a5faff;
+  touch-action:none}
+.touchbtn.small{
+  width:47px;
+  height:47px;
+  right:106px;
+  bottom:30px;
+  background:#a78bfa99}
+.touchbtn.reload{
+  right:25px;
+  bottom:101px;
+  background:#0e2339c9;
+  color:white;
+  box-shadow:none}
+.touch-on #mousehint{
+  display:none}
+#pauseBtn{
+  position:absolute;
+  top:88px;
+  right:22px;
+  width:auto;
+  background:#12233899;
+  color:white;
+  border:1px solid #5a8e9c66;
+  padding:8px;
+  font-size:12px;
+  pointer-events:auto;
+  box-shadow:none;
+  display:none}
+.touch-on #pauseBtn{
+  display:block}
+#radar{
+  width:112px;
+  height:112px;
+  position:relative;
+  margin-top:12px;
+  border:1px solid #3b697c;
+  background:#091928aa;
+  border-radius:50%;
+  overflow:hidden}
+.radarpoint{
+  position:absolute;
+  width:5px;
+  height:5px;
+  border-radius:50%;
+  background:#ff437e;
+  box-shadow:0 0 5px #ff437e}
+.radarme{
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:6px;
+  height:6px;
+  transform:translate(-50%,-50%);
+  background:var(--cyan);
+  border-radius:50%}
+.radarline{
+  position:absolute;
+  inset:0;
+  background:linear-gradient(90deg,transparent 49.5%,#59f5ff25 50%,transparent 50.5%),linear-gradient(0deg,transparent 49.5%,#59f5ff25 50%,transparent 50.5%)}
+@media(max-height:550px){
+  .panel{
+  padding:17px 24px}
+.logo{
+  font-size:42px}
+p{
+  margin:7px 0}
+.keys{
+  margin:10px 0}
+.foot{
+  margin-top:8px}
+#radar{
+  width:80px;
+  height:80px}
+}
+
+
+/* Interface additions: developer credit, settings and combat information. */
+.credit{
+  position:absolute;
+  top:22px;
+  right:25px;
+  z-index:2;
+  font-size:12px;
+  color:#a6c2d8;
+  letter-spacing:1.8px;
+  text-align:right;
+  pointer-events:none}
+.credit b{
+  color:#e7fbff}
+.version{
+  font-size:10px;
+  color:#7890a8;
+  margin-top:5px}
+.settingrow{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin:14px 0;
+  color:#c4d7e8;
+  font-size:14px}
+.settingrow input[type=range]{
+  width:48%;
+  accent-color:var(--cyan)}
+.settingrow select{
+  background:#172538;
+  color:#e7fbff;
+  border:1px solid #36566c;
+  padding:8px;
+  font:inherit}
+.settingrow input[type=checkbox]{
+  accent-color:var(--cyan);
+  width:18px;
+  height:18px}
+.settingrow output{
+  min-width:38px;
+  text-align:right;
+  color:var(--cyan)}
+.boss{
+  position:absolute;
+  top:11%;
+  left:50%;
+  transform:translateX(-50%);
+  width:min(360px,45vw);
+  text-align:center}
+.boss .bar{
+  width:100%;
+  background:#3b1827}
+.boss .bar i{
+  background:#ff437e}
+.statusline{
+  margin-top:6px;
+  color:#a8c4d9;
+  font-size:11px;
+  letter-spacing:1px}
+.panel{
+  max-height:100%;
+  overflow:auto}
+.menuactions{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px}
+.menuactions .secondary{
+  margin:0}
+.center.hit:before,.center.hit:after{
+  width:20px;
+  height:2px}
+.center.hit:before{
+  transform:rotate(45deg)}
+.center.hit:after{
+  transform:rotate(-45deg)}
+@media(max-width:600px){
+  .credit{
+  top:8px;
+  right:10px;
+  font-size:9px}
+.version{
+  display:none}
+}
+
+</style>
+</head>
+<body>
+<canvas id="game">
+</canvas>
+<div id="vignette">
+</div>
+<div id="damage">
+</div>
+<div id="hud">
+<div class="top">
+<div>
+<div class="brand">NULL//SHIFT</div>
+<div class="micro" style="margin-top:12px">Wave</div>
+<div class="big" id="wave">01 / 06</div>
+<div class="micro" id="remaining">HOSTILES: 0</div>
+<div class="statusline" id="waveCountdown">
+</div>
+<div class="statusline" id="lookStatus">
+</div>
+<div id="radar">
+<div class="radarline">
+</div>
+<div class="radarme">
+</div>
+<div id="dots">
+</div>
+</div>
+</div>
+<div class="right">
+<div class="micro">Score</div>
+<div class="big" id="score">00000</div>
+<div class="micro" id="best">BEST 0</div>
+</div>
+</div>
+<div class="boss hidden" id="bossHud">
+<div class="micro">OMEGA UNIT · BOSS</div>
+<div class="bar">
+<i id="bossHealth">
+</i>
+</div>
+</div>
+<div id="announcement">
+</div>
+<div class="center" id="cross">
+<i>
+</i>
+</div>
+<div id="notice">
+</div>
+<div class="bottom">
+<div>
+<div class="micro">Integrity <span id="hp">100</span>%</div>
+<div class="bar">
+<i id="healthbar">
+</i>
+</div>
+<div class="micro" style="margin-top:10px">Phase dash <span id="dashlabel">READY</span>
+</div>
+<div class="bar dashbar">
+<i id="dashbar">
+</i>
+</div>
+</div>
+<div class="right">
+<div class="micro">Pulse rifle <span id="weaponlevel">MK I</span>
+</div>
+<div class="ammo" id="ammo">18 <small>/ ∞</small>
+</div>
+<div class="micro" id="reloadhint">R · RELOAD</div>
+</div>
+</div>
+<button id="pauseBtn">Ⅱ</button>
+<div id="touch">
+<div id="joystick">
+<div id="stick">
+</div>
+</div>
+<button id="fire" class="touchbtn">FIRE</button>
+<button id="dash" class="touchbtn small">DASH</button>
+<button id="reload" class="touchbtn small reload">R</button>
+</div>
+</div>
+<div class="overlay" id="menu">
+<div class="credit">DEVELOPED BY <b>Amir Dewan</b>
+<div class="version">NULL//SHIFT · V2.0</div>
+</div>
+<div class="panel">
+<div class="kicker">A 3D NEON SURVIVAL GAME</div>
+<div class="logo">NULL<span>//</span>SHIFT</div>
+<p>The containment grid has failed. Survive six waves of rogue machines, upgrade your pulse rifle and clear the arena before your integrity reaches zero.</p>
+<div class="keys">
+<div>
+<b>W A S D</b> · Move</div>
+<div>
+<b>Mouse</b> · Look / left click to fire</div>
+<div>
+<b>Shift / Space</b> · Dash</div>
+<div>
+<b>R</b> · Reload</div>
+<div>
+<b>Esc / P</b> · Pause</div>
+<div>
+<b>Arrow keys / F</b> · Optional accessibility controls</div>
+</div>
+<button id="start">ENTER THE GRID</button>
+<div class="menuactions" style="margin-top:8px">
+<button class="secondary" id="settingsMenu">SETTINGS</button>
+<button class="secondary" id="fullscreen">FULLSCREEN</button>
+</div>
+<div class="foot" id="mousehint">Mouse locks to the game on desktop. Esc releases it. For best results, open this file directly in your browser.</div>
+<div class="foot" id="menuBest">
+</div>
+<div class="foot">Developed by Amir Dewan · Version 2.0</div>
+<div class="foot" id="touchhint" style="display:none">Left joystick to move · Drag the screen to aim · FIRE to shoot</div>
+<div id="err" style="color:#ff8ba1;margin-top:8px;font-size:12px">
+</div>
+</div>
+</div>
+<div id="pause" class="overlay hidden">
+<div class="panel">
+<div class="kicker">SYSTEM SUSPENDED</div>
+<h2>Paused.</h2>
+<p>Take cover. The grid will be waiting.</p>
+<button id="resume">RESUME</button>
+<button class="secondary" id="settingsPause">SETTINGS</button>
+<button class="secondary" id="restartPause">RESTART RUN</button>
+<button class="secondary" id="quitPause">MAIN MENU</button>
+<div class="foot" id="pauseReason">
+</div>
+</div>
+</div>
+<div id="end" class="overlay hidden">
+<div class="panel">
+<div class="kicker" id="endkicker">SIGNAL LOST</div>
+<h2 id="endtitle">Disconnected.</h2>
+<p id="enddesc">
+</p>
+<div class="stats">
+<div>
+<span class="micro">Score</span>
+<strong id="endscore">0</strong>
+</div>
+<div>
+<span class="micro">Kills</span>
+<strong id="endkills">0</strong>
+</div>
+<div>
+<span class="micro">Wave</span>
+<strong id="endwave">0</strong>
+</div>
+</div>
+<div class="statusline" id="endaccuracy">
+</div>
+<button id="restart">PLAY AGAIN</button>
+<button class="secondary" id="quitEnd">MAIN MENU</button>
+</div>
+</div>
+<div id="settings" class="overlay hidden">
+<div class="panel">
+<div class="kicker">CONTROL CONFIGURATION</div>
+<h2>Settings.</h2>
+<p>Adjust the experience to suit your mouse and display.</p>
+<label class="settingrow">Mouse sensitivity <input id="sensitivity" type="range" min="0.2" max="3" step="0.1">
+<output id="sensValue">
+</output>
+</label>
+<label class="settingrow">Field of view (vertical) <input id="fov" type="range" min="55" max="95" step="1">
+<output id="fovValue">
+</output>
+</label>
+<label class="settingrow">Invert vertical aim <input id="invert" type="checkbox">
+</label>
+<label class="settingrow">Camera head bob <input id="bobSetting" type="checkbox">
+</label>
+<label class="settingrow">Sound volume <input id="volume" type="range" min="0" max="100" step="5">
+<output id="volumeValue">
+</output>
+</label>
+<label class="settingrow">Difficulty <select id="difficulty">
+<option value="easy">Recruit</option>
+<option value="normal">Operator</option>
+<option value="hard">Nightmare</option>
+</select>
+</label>
+<div class="foot">Difficulty changes apply to the next run. Settings save on this browser when storage is available.</div>
+<button id="settingsBack" style="margin-top:16px">BACK</button>
+<button class="secondary" id="resetSettings">RESTORE DEFAULTS</button>
+</div>
+</div>
+<script>
+/* NULL//SHIFT v2.0 — Developed by Amir Dewan
+ * Standalone browser FPS. No external packages or assets required.
+ * Sections: renderer, math/meshes, arena, state/settings, combat,
+ * simulation, HUD, frame rendering and input. All distances are world units;
+ * angles are radians unless stated otherwise. Game time is in seconds.
+ */
+(() => {
+    'use strict';
+    // 1. Graphics initialization: WebGL when available, Canvas 2D projected geometry otherwise.
+    const $ = id => document.getElementById(id), canvas = $('game');
+    const native = canvas.getContext('webgl', { alpha: false, antialias: true, powerPreference: 'high-performance' }), soft = !native, ctx = soft ? canvas.getContext('2d') : null;
+    const gl = native || new Proxy({}, { get: (t, k) => k === 'getShaderParameter' || k === 'getProgramParameter' ? () => true : k === 'getAttribLocation' ? () => 0 : typeof k === 'string' && k.toUpperCase() === k ? 0 : () => ({}) });
+    if (soft && !ctx) {
+        $('err').textContent = 'Graphics unavailable. Try a different browser.';
+        $('start').disabled = true;
+        return;
+    }
+    const touch = matchMedia('(pointer:coarse)').matches;
+    if (touch) {
+        document.body.classList.add('touch-on');
+        $('touchhint').style.display = 'block';
+    }
+    // GLSL vertex and fragment shaders: transform geometry, light it, apply grid and fog.
+    const VS = `attribute vec3 aPos,aNormal;uniform mat4 uVP,uModel;varying vec3 vPos,vN;void main(){vec4 p=uModel*vec4(aPos,1.);vPos=p.xyz;vN=normalize(mat3(uModel)*aNormal);gl_Position=uVP*p;}`;
+    const FS = `precision mediump float;uniform vec3 uColor,uEye;uniform float uGlow,uGrid;varying vec3 vPos,vN;void main(){vec3 n=normalize(vN);float light=.28+.72*max(dot(n,normalize(vec3(.35,.85,.5))),0.);vec3 c=uColor*mix(light,1.,uGlow);if(uGrid>.5){vec2 d=abs(fract(vPos.xz*.5-.5)-.5);float line=1.-smoothstep(.015,.035,min(d.x,d.y));c+=vec3(.035,.19,.24)*line;vec2 d2=abs(fract(vPos.xz*.1-.5)-.5);float major=1.-smoothstep(.004,.009,min(d2.x,d2.y));c+=vec3(.035,.13,.19)*major;}float fog=1.-exp(-length(vPos-uEye)*.025);c=mix(c,vec3(.025,.035,.075),fog);gl_FragColor=vec4(c,1.);}`;
+    // Compile shader source and surface compile errors instead of silently drawing a blank screen.
+    function shader(type, src) { let s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+        throw Error(gl.getShaderInfoLog(s)); return s; }
+    const pr = gl.createProgram();
+    gl.attachShader(pr, shader(gl.VERTEX_SHADER, VS));
+    gl.attachShader(pr, shader(gl.FRAGMENT_SHADER, FS));
+    gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS))
+        throw Error(gl.getProgramInfoLog(pr));
+    gl.useProgram(pr);
+    const A = { p: gl.getAttribLocation(pr, 'aPos'), n: gl.getAttribLocation(pr, 'aNormal') }, U = {};
+    for (const k of ['VP', 'Model', 'Color', 'Eye', 'Glow', 'Grid'])
+        U[k] = gl.getUniformLocation(pr, 'u' + k);
+    gl.enable(gl.DEPTH_TEST);
+    gl.clearColor(.025, .035, .075, 1);
+    // 2. Vector and column-major matrix helpers. Camera forward is -Z at zero yaw.
+    const v = (x = 0, y = 0, z = 0) => [x, y, z], sub = (a, b) => a.map((x, i) => x - b[i]), dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0), cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], norm = a => { let l = Math.hypot(...a) || 1; return a.map(x => x / l); }, clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+    function mul(a, b) { let c = new Float32Array(16); for (let col = 0; col < 4; col++)
+        for (let row = 0; row < 4; row++)
+            for (let k = 0; k < 4; k++)
+                c[col * 4 + row] += a[k * 4 + row] * b[col * 4 + k]; return c; }
+    // Build a perspective projection from vertical field of view and aspect ratio.
+    function perspective(fov, a, n, f) { let q = 1 / Math.tan(fov / 2); return new Float32Array([q / a, 0, 0, 0, 0, q, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]); }
+    // Construct a right-handed view matrix; the camera points towards its target.
+    function look(eye, target) { let z = norm(sub(eye, target)), x = norm(cross([0, 1, 0], z)), y = cross(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, eye), -dot(y, eye), -dot(z, eye), 1]); }
+    // Convert a local mesh into world space (translation, scale and yaw rotation).
+    function model(x, y, z, sx, sy, sz, r = 0) { let c = Math.cos(r), s = Math.sin(r); return new Float32Array([c * sx, 0, -s * sx, 0, 0, sy, 0, 0, s * sz, 0, c * sz, 0, x, y, z, 1]); }
+    // Upload interleaved position/normal vertices and build reusable procedural meshes.
+    function mesh(data) { let b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(data), gl.STATIC_DRAW); return { b, n: data.length / 6 }; }
+    let cubeData = [];
+    for (let f of [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]) {
+        let a = Math.abs(f[1]) > .5 ? [1, 0, 0] : [0, 1, 0], b = cross(f, a);
+        for (let [i, j] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
+            cubeData.push(...f.map((n, k) => (n + a[k] * i + b[k] * j) / 2), ...f);
+        }
+    }
+    const cube = mesh(cubeData);
+    let sphereData = [];
+    function sp(t, p) { return [Math.sin(t) * Math.cos(p), Math.cos(t), Math.sin(t) * Math.sin(p)]; }
+    for (let i = 0; i < 8; i++)
+        for (let j = 0; j < 12; j++) {
+            let a = sp(i * Math.PI / 8, j * Math.PI / 6), b = sp((i + 1) * Math.PI / 8, j * Math.PI / 6), c = sp((i + 1) * Math.PI / 8, (j + 1) * Math.PI / 6), d = sp(i * Math.PI / 8, (j + 1) * Math.PI / 6);
+            for (let q of [a, b, c, a, c, d])
+                sphereData.push(...q.map(x => x * .5), ...q);
+        }
+    const sphere = mesh(sphereData); // Software fallback projects polygons into screen space, clips the near plane, and depth-sorts faces.
+    let softVP, softEye = [0, 0, 0], softFaces = [], softGround = [], softW = 1, softH = 1;
+    function softProject(p) { let m = softVP, [x, y, z] = p; return [m[0] * x + m[4] * y + m[8] * z + m[12], m[1] * x + m[5] * y + m[9] * z + m[13], m[3] * x + m[7] * y + m[11] * z + m[15]]; }
+    // Clip against the near plane before perspective division to avoid enormous polygons.
+    function softClip(poly) { let out = []; for (let i = 0; i < poly.length; i++) {
+        let a = poly[i], b = poly[(i + 1) % poly.length], ai = a[2] > .06, bi = b[2] > .06;
+        if (ai)
+            out.push(a);
+        if (ai !== bi) {
+            let t = (.06 - a[2]) / (b[2] - a[2]);
+            out.push(a.map((v, k) => v + (b[k] - v) * t));
+        }
+    } return out; }
+    function screen(p) { return [(p[0] / p[2] * .5 + .5) * softW, (-p[1] / p[2] * .5 + .5) * softH]; }
+    function tint(col, light, dist) { let f = 1 - Math.exp(-dist * .025); return 'rgb(' + col.map((v, i) => Math.round(clamp((v * light * (1 - f) + [.025, .035, .075][i] * f) * 255, 0, 255))).join(',') + ')'; }
+    function queuePoly(points, col, light, ground = false) { let p = softClip(points.map(softProject)); if (p.length < 3)
+        return; let xy = p.map(screen); if (xy.every(a => a[0] < 0) || xy.every(a => a[0] > softW) || xy.every(a => a[1] < 0) || xy.every(a => a[1] > softH))
+        return; let d = p.reduce((a, b) => a + b[2], 0) / p.length; (ground ? softGround : softFaces).push({ xy, d, color: tint(col, light, d) }); }
+    function softDraw(m, x, y, z, sx, sy, sz, col, g, r, grid) { let c = Math.cos(r), sn = Math.sin(r); if (grid) {
+        queuePoly([[-20, 0, -20], [20, 0, -20], [20, 0, 20], [-20, 0, 20]], col, 1, true);
+        for (let i = -20; i <= 20; i += 2) {
+            let width = i % 10 === 0 ? .035 : .014;
+            queuePoly([[i - width, .002, -20], [i + width, .002, -20], [i + width, .002, 20], [i - width, .002, 20]], [.06, .30, .36], 1, true);
+            queuePoly([[-20, .002, i - width], [20, .002, i - width], [20, .002, i + width], [-20, .002, i + width]], [.06, .30, .36], 1, true);
+        }
+        return;
+    } let trans = (a, b, d) => [x + c * a * sx + sn * d * sz, y + b * sy, z - sn * a * sx + c * d * sz]; if (m === sphere) {
+        let p = softProject([x, y, z]);
+        if (p[2] > .06) {
+            let xy = screen(p), rr = Math.max(sx, sy, sz) * softH / (p[2] * 2.75);
+            if (rr > 0 && xy[0] + rr > 0 && xy[0] - rr < softW && xy[1] + rr > 0 && xy[1] - rr < softH)
+                softFaces.push({ circle: xy, rr, d: p[2], color: tint(col, g ? 1 : .85, p[2]) });
+        }
+        return;
+    } for (let f of [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]) {
+        let a = Math.abs(f[1]) > .5 ? [1, 0, 0] : [0, 1, 0], b = cross(f, a), n = [c * f[0] + sn * f[2], f[1], -sn * f[0] + c * f[2]], fc = trans(...f.map(v => v * .5));
+        if (dot(n, sub(softEye, fc)) < 0)
+            continue;
+        let pts = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => trans(...f.map((v, k) => (v + a[k] * i + b[k] * j) / 2)));
+        queuePoly(pts, col, g ? 1 : .35 + .65 * Math.max(0, dot(n, norm([.35, .85, .5]))));
+    } }
+    // Paint distant faces first; this approximates depth testing in Canvas mode.
+    function flushSoft() { const paint = f => { ctx.fillStyle = f.color; ctx.beginPath(); if (f.circle)
+        ctx.arc(f.circle[0], f.circle[1], Math.min(softW * 2, f.rr), 0, Math.PI * 2);
+    else {
+        ctx.moveTo(...f.xy[0]);
+        for (let p of f.xy.slice(1))
+            ctx.lineTo(...p);
+        ctx.closePath();
+    } ctx.fill(); }; softGround.forEach(paint); softFaces.sort((a, b) => b.d - a.d).forEach(paint); softGround = []; softFaces = []; }
+    let lastMesh = null;
+    // Draw one mesh instance, sharing the same world geometry across both renderers.
+    function draw(m, x, y, z, sx, sy, sz, col, g = 0, r = 0, grid = 0) { if (soft) {
+        softDraw(m, x, y, z, sx, sy, sz, col, g, r, grid);
+        return;
+    } if (lastMesh !== m) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, m.b);
+        gl.enableVertexAttribArray(A.p);
+        gl.enableVertexAttribArray(A.n);
+        gl.vertexAttribPointer(A.p, 3, gl.FLOAT, false, 24, 0);
+        gl.vertexAttribPointer(A.n, 3, gl.FLOAT, false, 24, 12);
+        lastMesh = m;
+    } gl.uniformMatrix4fv(U.Model, false, model(x, y, z, sx, sy, sz, r)); gl.uniform3fv(U.Color, col); gl.uniform1f(U.Glow, g); gl.uniform1f(U.Grid, grid); gl.drawArrays(gl.TRIANGLES, 0, m.n); }
+    const box = (...a) => draw(cube, ...a), orb = (...a) => draw(sphere, ...a);
+    const cyan = [.15, .95, 1], pink = [1, .11, .34], violet = [.58, .27, 1], gold = [1, .73, .2], steel = [.10, .15, .25]; // 3. Arena cover: each entry is x, z, width, depth, height. Also used for collision and raycasts.
+    const obstacles = [[-8, -7, 4, 4, 3.4], [8, 7, 4, 4, 3.4], [-8, 7, 3, 5, 2.5], [8, -7, 3, 5, 2.5], [0, -12, 5, 2.6, 2.2], [0, 12, 5, 2.6, 2.2], [-14, 0, 2.6, 5, 2.6], [14, 0, 2.6, 5, 2.6]].map(([x, z, w, d, h]) => ({ x, z, w, d, h }));
+    // 4. Persistent configuration. Invalid or unavailable localStorage falls back to defaults.
+    const defaults = { sensitivity: 1, fov: 70, invert: false, bob: false, volume: 65, difficulty: 'normal' };
+    let settings = { ...defaults };
+    try {
+        const saved = JSON.parse(localStorage.getItem('nullshift-settings-v2') || '{}');
+        for (const k of Object.keys(defaults))
+            if (typeof saved[k] === typeof defaults[k])
+                settings[k] = saved[k];
+    }
+    catch { }
+    settings.sensitivity = clamp(settings.sensitivity, .2, 3);
+    settings.fov = clamp(settings.fov, 55, 95);
+    settings.volume = clamp(settings.volume, 0, 100);
+    if (!['easy', 'normal', 'hard'].includes(settings.difficulty))
+        settings.difficulty = 'normal';
+    let settingsOrigin = 'menu', runDifficulty = 'normal', shotsFired = 0, shotsHit = 0, elapsed = 0;
+    const difficultyScale = { easy: .65, normal: 1, hard: 1.45 };
+    // Keep slider values and readable labels synchronized with the settings object.
+    function syncSettings() { for (const k of ['sensitivity', 'fov', 'volume', 'difficulty'])
+        $(k).value = settings[k]; $('invert').checked = settings.invert; $('bobSetting').checked = settings.bob; $('sensValue').textContent = settings.sensitivity.toFixed(1) + '×'; $('fovValue').textContent = settings.fov + '°'; $('volumeValue').textContent = settings.volume + '%'; }
+    function saveSettings() { try {
+        localStorage.setItem('nullshift-settings-v2', JSON.stringify(settings));
+    }
+    catch { } syncSettings(); }
+    function showSettings() { settingsOrigin = state; $(state).classList.add('hidden'); state = 'settings'; syncSettings(); $('settings').classList.remove('hidden'); }
+    function closeSettings() { $('settings').classList.add('hidden'); state = settingsOrigin; $(state).classList.remove('hidden'); }
+    // Runtime state is reset on each new run. Visual time continues in the menu.
+    let state = 'menu', player, enemies = [], shots = [], particles = [], pickups = [], wave = 0, score = 0, kills = 0, best = 0, time = 0, waveDelay = 0, spawnQueue = 0, spawnTimer = 0, announceTimer = 0, noticeTimer = 0, hitTimer = 0, damageTimer = 0, keys = {}, shooting = false, joy = [0, 0], last = performance.now(), gunKick = 0, screenShake = 0, audio = null;
+    try {
+        best = Number(localStorage.getItem('nullshift-best')) || 0;
+    }
+    catch { }
+    // Synthesize short effects with Web Audio rather than loading sound files.
+    function beep(freq, len = .08, type = 'sine', vol = .07, end = freq * .5) { try {
+        if (!audio || settings.volume === 0)
+            return;
+        let o = audio.createOscillator(), g = audio.createGain();
+        o.type = type;
+        o.frequency.setValueAtTime(freq, audio.currentTime);
+        o.frequency.exponentialRampToValueAtTime(Math.max(20, end), audio.currentTime + len);
+        g.gain.setValueAtTime(Math.max(.001, vol * settings.volume / 100), audio.currentTime);
+        g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + len);
+        o.connect(g).connect(audio.destination);
+        o.start();
+        o.stop(audio.currentTime + len);
+    }
+    catch { } }
+    function unlockAudio() { try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        audio.resume();
+    }
+    catch { } }
+    // Player defaults; each run owns fresh arrays, timers and stats.
+    function makePlayer() { return { x: 0, z: 0, yaw: 0, pitch: 0, hp: 100, ammo: 18, cap: 18, level: 1, reload: 0, cool: 0, dash: 0, dashTime: 0, dx: 0, dz: 0, invuln: 0, bob: 0 }; }
+    player = makePlayer();
+    function announce(s, t = 2) { $('announcement').textContent = s; $('announcement').style.opacity = 1; announceTimer = t; }
+    function notice(s, t = 1.5) { $('notice').textContent = s; noticeTimer = t; }
+    // Reset all game state and timers; keep user preferences and best score.
+    function newRun() { unlockAudio(); runDifficulty = settings.difficulty; shotsFired = 0; shotsHit = 0; elapsed = 0; screenShake = 0; player = makePlayer(); enemies = []; shots = []; particles = []; pickups = []; wave = 0; score = 0; kills = 0; waveDelay = .5; spawnQueue = 0; spawnTimer = 0; noticeTimer = 0; announceTimer = 0; hitTimer = 0; damageTimer = 0; gunKick = 0; shooting = false; keys = {}; joy = [0, 0]; $('menu').classList.add('hidden'); $('end').classList.add('hidden'); $('pause').classList.add('hidden'); $('hud').style.display = 'block'; $('notice').textContent = ''; $('announcement').style.opacity = 0; state = 'play'; requestLock(); updateHud(); }
+    // Pointer lock is requested only from an explicit user gesture. The browser may reject it
+    // (for example, inside a sandboxed preview). Free-cursor look remains usable in that case.
+    let lockPending = false, lockGeneration = 0, freeMouse = null;
+    function setLookStatus() { $('lookStatus').textContent = touch ? 'TOUCH CONTROLS' : document.pointerLockElement === canvas ? 'MOUSE CAPTURED' : lockPending ? 'CAPTURING MOUSE…' : 'FREE MOUSE · CLICK TO CAPTURE'; }
+    function resetInput() { keys = {}; shooting = false; joy = [0, 0]; freeMouse = null; const stick = $('stick'); if (stick)
+        stick.style.transform = ''; }
+    function requestLock() { if (touch || document.pointerLockElement === canvas || lockPending || !canvas.requestPointerLock) {
+        setLookStatus();
+        return;
+    } lockPending = true; const generation = ++lockGeneration; setLookStatus(); try {
+        const result = canvas.requestPointerLock();
+        if (result && result.catch)
+            result.catch(() => { if (generation !== lockGeneration)
+                return; lockPending = false; setLookStatus(); });
+    }
+    catch {
+        lockPending = false;
+        setLookStatus();
+    } setTimeout(() => { if (generation === lockGeneration && lockPending) {
+        lockPending = false;
+        setLookStatus();
+    } }, 750); }
+    // Cancel outstanding capture requests and return the mouse to the browser.
+    function releaseLock() { lockPending = false; lockGeneration++; if (document.pointerLockElement === canvas)
+        document.exitPointerLock(); }
+    function pause(reason = '') { if (state !== 'play')
+        return; state = 'pause'; resetInput(); $('pauseReason').textContent = reason; $('pause').classList.remove('hidden'); releaseLock(); }
+    function resume() { if (state !== 'pause')
+        return; unlockAudio(); resetInput(); state = 'play'; $('pause').classList.add('hidden'); requestLock(); }
+    // Exit the current run without leaving live input or enemies behind.
+    function mainMenu() { state = 'menu'; resetInput(); releaseLock(); player = makePlayer(); enemies = []; shots = []; particles = []; pickups = []; for (const id of ['pause', 'end', 'settings'])
+        $(id).classList.add('hidden'); $('hud').style.display = 'none'; $('menu').classList.remove('hidden'); $('menuBest').textContent = 'PERSONAL BEST · ' + best; }
+    // Finalize run statistics and persist the high score where allowed.
+    function end(win) { state = 'end'; resetInput(); releaseLock(); if (score > best) {
+        best = score;
+        try {
+            localStorage.setItem('nullshift-best', String(best));
+        }
+        catch { }
+    } $('endkicker').textContent = win ? 'CONTAINMENT RESTORED' : 'SIGNAL LOST'; $('endtitle').textContent = win ? 'Grid secured.' : 'Disconnected.'; $('enddesc').textContent = win ? 'All six waves eliminated. The city is safe — for now.' : 'The machines overwhelmed your signal. Re-enter the grid and try a different strategy.'; $('endscore').textContent = score; $('endkills').textContent = kills; $('endwave').textContent = wave; $('endaccuracy').textContent = 'ACCURACY ' + (shotsFired ? Math.round(shotsHit / shotsFired * 100) : 0) + '% · TIME ' + Math.floor(elapsed / 60) + ':' + String(Math.floor(elapsed % 60)).padStart(2, '0') + ' · ' + runDifficulty.toUpperCase(); $('end').classList.remove('hidden'); beep(win ? 660 : 140, .55, 'triangle', .1, win ? 1100 : 35); }
+    // 5. Circle-vs-cover collision (axis-separated for sliding), shared camera direction and wave spawning.
+    function blocked(x, z, r = .38) { if (Math.abs(x) > 19 - r || Math.abs(z) > 19 - r)
+        return true; return obstacles.some(o => Math.abs(x - o.x) < o.w / 2 + r && Math.abs(z - o.z) < o.d / 2 + r); }
+    // Test X and Z separately so the player and enemies can slide along cover.
+    function move(e, dx, dz, r) { if (!blocked(e.x + dx, e.z, r))
+        e.x += dx; if (!blocked(e.x, e.z + dz, r))
+        e.z += dz; }
+    // Single source of truth for the camera and the weapon aiming direction.
+    function forward() { return [Math.sin(player.yaw) * Math.cos(player.pitch), Math.sin(player.pitch), -Math.cos(player.yaw) * Math.cos(player.pitch)]; }
+    function eye() { return [player.x, 1.65 + (settings.bob ? Math.sin(player.bob) * .025 : 0), player.z]; }
+    // Increase enemy count and upgrade the rifle between waves.
+    function startWave() { wave++; spawnQueue = Math.max(3, Math.round((4 + wave * 2) * (runDifficulty === 'easy' ? .8 : runDifficulty === 'hard' ? 1.2 : 1))); spawnTimer = .15; waveDelay = -1; if (wave > 1) {
+        player.hp = Math.min(100, player.hp + 20);
+        player.level++;
+        player.cap += 2;
+        player.ammo = player.cap;
+        player.reload = 0;
+        notice('RIFLE UPGRADED  /  +20 INTEGRITY', 2.8);
+    } announce(wave === 6 ? 'FINAL WAVE · OMEGA' : 'WAVE 0' + wave, 2.2); beep(330, .25, 'triangle', .06, 660); }
+    // Choose a distant arena-edge spawn and select the enemy archetype.
+    function spawn() { let x, z; for (let tries = 0; tries < 50; tries++) {
+        let edge = Math.floor(Math.random() * 4), a = (Math.random() - .5) * 32;
+        x = edge === 0 ? -17.5 : edge === 1 ? 17.5 : a;
+        z = edge === 2 ? -17.5 : edge === 3 ? 17.5 : a;
+        if (!blocked(x, z, .65) && Math.hypot(x - player.x, z - player.z) > 8)
+            break;
+    } let type = wave >= 3 && Math.random() < .23 ? 'tank' : wave >= 2 && Math.random() < .42 ? 'fast' : 'normal'; if (wave === 6 && spawnQueue === 1)
+        type = 'boss'; let size = type === 'boss' ? 1.9 : type === 'tank' ? 1.35 : type === 'fast' ? .68 : .95, hp = type === 'boss' ? 290 : type === 'tank' ? 100 : type === 'fast' ? 32 : 52; enemies.push({ x, z, y: 1.15, size, hp, max: hp, type, speed: type === 'boss' ? 2.1 : type === 'tank' ? 1.7 : type === 'fast' ? 4.8 : 2.55 + wave * .13, phase: Math.random() * 6.28, attack: Math.random() * 1.4 + .6, flash: 0 }); }
+    // 6. Hitscan shooting: nearest solid cover or enemy along the exact camera centre ray wins.
+    // Slab intersection against an axis-aligned obstacle; Infinity means no hit.
+    function rayBox(o, d, b) { let min = 0, max = 100; let lo = [b.x - b.w / 2, 0, b.z - b.d / 2], hi = [b.x + b.w / 2, b.h, b.z + b.d / 2]; for (let i = 0; i < 3; i++) {
+        if (Math.abs(d[i]) < 1e-7) {
+            if (o[i] < lo[i] || o[i] > hi[i])
+                return Infinity;
+            continue;
+        }
+        let a = (lo[i] - o[i]) / d[i], c = (hi[i] - o[i]) / d[i];
+        if (a > c)
+            [a, c] = [c, a];
+        min = Math.max(min, a);
+        max = Math.min(max, c);
+        if (min > max)
+            return Infinity;
+    } return min; }
+    function wallDist(o, d) { let t = 70; for (const b of obstacles)
+        t = Math.min(t, rayBox(o, d, b)); for (let i of [0, 2])
+        if (Math.abs(d[i]) > .0001)
+            t = Math.min(t, ((d[i] > 0 ? 19 : -19) - o[i]) / d[i]); if (d[1] < -.0001)
+        t = Math.min(t, -o[1] / d[1]); return t; }
+    // Solve the ray/sphere intersection, including a ray starting inside a target.
+    function raySphere(o, d, c, r) { let oc = sub(o, c), b = dot(oc, d), c2 = dot(oc, oc) - r * r, h = b * b - c2; if (h < 0)
+        return Infinity; let t = -b - Math.sqrt(h); return t > 0 ? t : (-b + Math.sqrt(h) > 0 ? -b + Math.sqrt(h) : Infinity); }
+    function burst(x, y, z, col, n = 12) { for (let i = 0; i < n; i++)
+        particles.push({ x, y, z, vx: (Math.random() - .5) * 9, vy: Math.random() * 6, vz: (Math.random() - .5) * 9, life: .3 + Math.random() * .5, col, size: .035 + Math.random() * .095 }); }
+    // Start a timed reload; ammo is refilled by update(), not immediately.
+    function reload() { if (state === 'play' && player.ammo < player.cap && player.reload <= 0) {
+        player.reload = 1.05;
+        beep(210, .13, 'square', .035, 90);
+        notice('RELOADING', .8);
+    } }
+    // Check the shot cooldown, find the nearest hit, award damage and generate effects.
+    function fire() { if (state !== 'play' || player.cool > 0 || player.reload > 0)
+        return; if (player.ammo <= 0) {
+        reload();
+        return;
+    } player.ammo--; shotsFired++; player.cool = .18; gunKick = .17; beep(190, .075, 'sawtooth', .075, 40); const o = eye(), d = forward(); let t = wallDist(o, d), hit = null; for (let e of enemies) {
+        let a = raySphere(o, d, [e.x, e.y, e.z], e.size * .67);
+        if (a < t) {
+            t = a;
+            hit = e;
+        }
+    } let impact = o.map((x, i) => x + d[i] * t); shots.push({ a: [o[0] + Math.cos(player.yaw) * .25, o[1] - .2, o[2] + Math.sin(player.yaw) * .25], b: impact, life: .055, col: cyan }); if (hit) {
+        shotsHit++;
+        hit.hp -= 26 + (player.level - 1) * 5;
+        hit.flash = .10;
+        hitTimer = .13;
+        burst(...impact, gold, 6);
+        beep(560, .04, 'triangle', .03, 250);
+        if (hit.hp <= 0) {
+            enemies.splice(enemies.indexOf(hit), 1);
+            score += hit.type === 'boss' ? 1000 : hit.type === 'tank' ? 220 : hit.type === 'fast' ? 150 : 100;
+            kills++;
+            burst(hit.x, hit.y, hit.z, hit.type === 'fast' ? violet : pink, 22);
+            beep(100, .17, 'triangle', .06, 45);
+            if (Math.random() < .22 || hit.type === 'tank')
+                pickups.push({ x: hit.x, z: hit.z, t: 15 });
+        }
+    }
+    else if (t < 65)
+        burst(...impact, cyan, 4); if (player.ammo === 0)
+        reload(); }
+    // Apply difficulty scaling and a short invulnerability window after damage.
+    function hurt(amount) { if (player.invuln > 0 || state !== 'play')
+        return; player.hp = Math.max(0, player.hp - amount * difficultyScale[runDifficulty]); player.invuln = .26; damageTimer = .28; screenShake = .10; beep(80, .14, 'sawtooth', .055, 35); if (player.hp <= 0)
+        end(false); }
+    // Normalize input so diagonal dashes are not faster than forward dashes.
+    function dash() { if (state !== 'play' || player.dash > 0)
+        return; let f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - joy[1], s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy[0]; if (Math.abs(f) + Math.abs(s) < .1)
+        f = 1; let l = Math.hypot(f, s); player.dx = (Math.sin(player.yaw) * f + Math.cos(player.yaw) * s) / l; player.dz = (-Math.cos(player.yaw) * f + Math.sin(player.yaw) * s) / l; player.dash = 3.4; player.dashTime = .20; player.invuln = .34; beep(120, .2, 'sawtooth', .04, 480); }
+    // 7. Simulation: frame-rate-independent timers, movement, enemy steering and waves.
+    function update(dt) {
+        time += dt;
+        const p = player;
+        if (state !== 'play')
+            return;
+        elapsed += dt;
+        for (let k of ['cool', 'dash', 'invuln', 'dashTime'])
+            p[k] = Math.max(0, p[k] - dt);
+        if (p.reload > 0) {
+            p.reload -= dt;
+            if (p.reload <= 0) {
+                p.ammo = p.cap;
+                beep(430, .07, 'square', .025, 560);
+            }
+        }
+        if (keys.ArrowLeft)
+            p.yaw -= dt * 1.8;
+        if (keys.ArrowRight)
+            p.yaw += dt * 1.8;
+        if (keys.ArrowUp)
+            p.pitch += dt * 1.5;
+        if (keys.ArrowDown)
+            p.pitch -= dt * 1.5;
+        p.pitch = clamp(p.pitch, -1.45, 1.45);
+        let f = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - joy[1], s = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy[0], len = Math.hypot(f, s);
+        if (p.dashTime > 0) {
+            move(p, p.dx * 23 * dt, p.dz * 23 * dt, .38);
+            p.bob += dt * 25;
+        }
+        else if (len > .05) {
+            let speed = 6.7 * Math.min(1, len) * dt;
+            move(p, (Math.sin(p.yaw) * f + Math.cos(p.yaw) * s) / len * speed, (-Math.cos(p.yaw) * f + Math.sin(p.yaw) * s) / len * speed, .38);
+            p.bob += dt * 11;
+        }
+        else
+            p.bob *= Math.pow(.08, dt);
+        if (shooting || keys.KeyF)
+            fire();
+        if (waveDelay >= 0) {
+            waveDelay -= dt;
+            if (waveDelay <= 0) {
+                if (wave >= 6) {
+                    end(true);
+                    return;
+                }
+                startWave();
+            }
+        }
+        if (spawnQueue > 0) {
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+                spawn();
+                spawnQueue--;
+                spawnTimer = Math.max(.25, .70 - wave * .055);
+            }
+        }
+        for (const e of enemies) {
+            e.phase += dt * 3;
+            e.y = 1.23 + Math.sin(e.phase) * .18 + (e.type === 'boss' ? .45 : 0);
+            e.flash = Math.max(0, e.flash - dt);
+            e.attack -= dt;
+            let dx = p.x - e.x, dz = p.z - e.z, d = Math.hypot(dx, dz), r = e.size * .42;
+            if (d > .85 + r) {
+                let ax = dx / d, az = dz / d;
+                for (let other of enemies) {
+                    if (other === e)
+                        continue;
+                    let x = e.x - other.x, z = e.z - other.z, l = Math.hypot(x, z), sep = (e.size + other.size) * .5;
+                    if (l < sep && l > .001) {
+                        ax += x / l * (sep - l) * 1.4;
+                        az += z / l * (sep - l) * 1.4;
+                    }
+                }
+                let al = Math.hypot(ax, az) || 1;
+                ax /= al;
+                az /= al;
+                let st = e.speed * dt, ox = e.x, oz = e.z;
+                move(e, ax * st, az * st, r);
+                if (Math.hypot(e.x - ox, e.z - oz) < st * .2) {
+                    if (e.turn === undefined)
+                        e.turn = Math.random() < .5 ? -1 : 1;
+                    for (let a of [e.turn * Math.PI / 2, -e.turn * Math.PI / 2, Math.PI]) {
+                        let x = ax * Math.cos(a) - az * Math.sin(a), z = ax * Math.sin(a) + az * Math.cos(a);
+                        if (!blocked(e.x + x * st, e.z + z * st, r)) {
+                            move(e, x * st, z * st, r);
+                            break;
+                        }
+                    }
+                }
+            }
+            if (d < 1.25 + r && e.attack <= 0) {
+                e.attack = e.type === 'fast' ? .65 : 1.05;
+                hurt(e.type === 'boss' ? 22 : e.type === 'tank' ? 15 : 8);
+                burst(p.x, 1, p.z, pink, 5);
+            }
+            else if ((e.type === 'tank' || e.type === 'boss') && d < 13 && e.attack <= 0) {
+                let o = [e.x, e.y, e.z], dir = norm(sub(eye(), o));
+                if (wallDist(o, dir) > d - .4) {
+                    e.attack = e.type === 'boss' ? 1.15 : 2.1;
+                    shots.push({ a: o, b: eye(), life: .20, col: pink });
+                    hurt(e.type === 'boss' ? 9 : 5);
+                }
+                else
+                    e.attack = .3;
+            }
+        }
+        for (let i = pickups.length - 1; i >= 0; i--) {
+            let a = pickups[i];
+            a.t -= dt;
+            if (Math.hypot(a.x - p.x, a.z - p.z) < 1.2) {
+                p.hp = Math.min(100, p.hp + 18);
+                score += 25;
+                notice('+18 INTEGRITY');
+                beep(440, .18, 'sine', .06, 880);
+                pickups.splice(i, 1);
+            }
+            else if (a.t < 0)
+                pickups.splice(i, 1);
+        }
+        for (let s of shots)
+            s.life -= dt;
+        shots = shots.filter(s => s.life > 0);
+        for (let a of particles) {
+            a.life -= dt;
+            a.x += a.vx * dt;
+            a.y += a.vy * dt;
+            a.z += a.vz * dt;
+            a.vy -= 12 * dt;
+        }
+        particles = particles.filter(a => a.life > 0 && a.y > 0);
+        if (state === 'play' && spawnQueue === 0 && enemies.length === 0 && waveDelay < 0) {
+            waveDelay = 2.4;
+            score += wave * 100;
+            announce(wave === 6 ? 'GRID SECURED' : 'WAVE CLEARED', 2.2);
+            beep(530, .3, 'triangle', .06, 790);
+        }
+        if (announceTimer > 0 && (announceTimer -= dt) <= 0)
+            $('announcement').style.opacity = 0;
+        if (noticeTimer > 0 && (noticeTimer -= dt) <= 0)
+            $('notice').textContent = '';
+        hitTimer = Math.max(0, hitTimer - dt);
+        damageTimer = Math.max(0, damageTimer - dt);
+        gunKick = Math.max(0, gunKick - dt);
+        screenShake = Math.max(0, screenShake - dt);
+        updateHud();
+    }
+    // 8. HUD: health, cooldown, ammo, score, boss health and camera-relative radar.
+    let radarFrame = 0;
+    function updateHud() { $('wave').textContent = String(wave).padStart(2, '0') + ' / 06'; $('remaining').textContent = 'HOSTILES: ' + (enemies.length + spawnQueue); $('waveCountdown').textContent = waveDelay > 0 ? (wave >= 6 ? 'EXTRACTION IN ' : 'NEXT WAVE IN ') + Math.ceil(waveDelay) + 's' : ''; $('score').textContent = String(score).padStart(5, '0'); $('best').textContent = 'BEST ' + Math.max(best, score); $('hp').textContent = Math.ceil(player.hp); $('healthbar').style.width = player.hp + '%'; $('healthbar').style.background = player.hp < 30 ? '#ff437e' : '#59f5ff'; $('dashbar').style.width = (1 - player.dash / 3.4) * 100 + '%'; $('dashlabel').textContent = player.dash > 0 ? player.dash.toFixed(1) + 's' : 'READY'; $('ammo').innerHTML = player.ammo + ' <small>/ ∞</small>'; $('weaponlevel').textContent = 'MK ' + ['I', 'II', 'III', 'IV', 'V', 'VI'][player.level - 1]; $('reloadhint').textContent = player.reload > 0 ? 'RELOADING…' : 'R · RELOAD'; const boss = enemies.find(e => e.type === 'boss'); $('bossHud').classList.toggle('hidden', !boss); if (boss)
+        $('bossHealth').style.width = 100 * boss.hp / boss.max + '%'; $('cross').classList.toggle('hit', hitTimer > 0); $('damage').style.opacity = damageTimer * 2; if (radarFrame++ % 5 === 0) {
+        let cy = Math.cos(player.yaw), sy = Math.sin(player.yaw);
+        $('dots').innerHTML = enemies.map(e => { let dx = e.x - player.x, dz = e.z - player.z, rx = dx * cy + dz * sy, rz = -dx * sy + dz * cy, l = Math.hypot(rx, rz), scale = l > 24 ? 24 / l : 1; return `<i class="radarpoint" style="left:${50 + rx * scale * 1.85}%;top:${50 + rz * scale * 1.85}%;${e.type === 'boss' ? 'width:9px;height:9px' : ''}"></i>`; }).join('');
+    } }
+    // Draw a narrow tracer from muzzle to impact point.
+    function beam(a, b, col) { if (soft) {
+        let pp = softClip([softProject(a), softProject(b)]);
+        if (pp.length >= 2) {
+            let x = screen(pp[0]), y = screen(pp[1]);
+            softFaces.push({ xy: [[x[0] - 1, x[1]], [x[0] + 1, x[1]], [y[0] + 1, y[1]], [y[0] - 1, y[1]]], d: (pp[0][2] + pp[1][2]) / 2, color: tint(col, 1, 0) });
+        }
+        return;
+    } let d = sub(b, a), l = Math.hypot(...d); if (l < .001)
+        return; let z = norm(d), x = norm(cross(Math.abs(z[1]) > .98 ? [1, 0, 0] : [0, 1, 0], z)), y = cross(z, x), m = new Float32Array([x[0] * .045, x[1] * .045, x[2] * .045, 0, y[0] * .045, y[1] * .045, y[2] * .045, 0, z[0] * l, z[1] * l, z[2] * l, 0, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2, 1]); if (lastMesh !== cube) {
+        gl.bindBuffer(gl.ARRAY_BUFFER, cube.b);
+        gl.vertexAttribPointer(A.p, 3, gl.FLOAT, false, 24, 0);
+        gl.vertexAttribPointer(A.n, 3, gl.FLOAT, false, 24, 12);
+        lastMesh = cube;
+    } gl.uniformMatrix4fv(U.Model, false, m); gl.uniform3fv(U.Color, col); gl.uniform1f(U.Glow, 1); gl.uniform1f(U.Grid, 0); gl.drawArrays(gl.TRIANGLES, 0, cube.n); }
+    // 9. Render the arena, actors and first-person weapon using the same camera as the hitscan.
+    function render() {
+        let w = canvas.clientWidth, h = canvas.clientHeight, dpr = Math.min(devicePixelRatio || 1, 1.7);
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+            gl.viewport(0, 0, canvas.width, canvas.height);
+        }
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        if (soft) {
+            softW = canvas.width;
+            softH = canvas.height;
+            ctx.fillStyle = '#070a14';
+            ctx.fillRect(0, 0, softW, softH);
+        }
+        let e = eye(), d = forward();
+        if (state === 'menu') {
+            e = [Math.sin(time * .12) * 13, 6.2, Math.cos(time * .12) * 13];
+            d = norm(sub([0, 1, 0], e));
+        }
+        let vp = mul(perspective(settings.fov * Math.PI / 180, Math.max(.1, w / h), .045, 125), look(e, e.map((x, i) => x + d[i])));
+        gl.uniformMatrix4fv(U.VP, false, vp);
+        gl.uniform3fv(U.Eye, e);
+        if (soft) {
+            softVP = vp;
+            softEye = e;
+        }
+        box(0, -.12, 0, 40, .24, 40, [.04, .07, .115], 0, 0, 1);
+        for (let side of [-1, 1]) {
+            box(side * 19.5, 1.3, 0, 1, 2.6, 40, steel);
+            box(0, 1.3, side * 19.5, 40, 2.6, 1, steel);
+            box(side * 18.96, .32, 0, .06, .075, 38, cyan, 1);
+            box(0, .32, side * 18.96, 38, .075, .06, cyan, 1);
+            box(side * 19, 2.56, 0, .11, .10, 39, violet, 1);
+            box(0, 2.56, side * 19, 39, .10, .11, violet, 1);
+            for (let i = -16; i <= 16; i += 8) {
+                box(side * 19.7, 3.7, i, 1.25, 7.4, 1.25, [.07, .10, .20]);
+                box(side * 19.04, 4.7, i, .08, 3.9, .16, cyan, 1);
+                box(i, 3.7, side * 19.7, 1.25, 7.4, 1.25, [.07, .10, .20]);
+                box(i, 4.7, side * 19.04, .16, 3.9, .08, cyan, 1);
+            }
+        }
+        for (let i = 0; i < 16; i++) {
+            let angle = i * Math.PI / 8, x = Math.cos(angle) * 28, z = Math.sin(angle) * 28, ht = 5 + ((i * 17) % 11);
+            box(x, ht / 2, z, 3, ht, 3, [.06, .08, .16]);
+            box(x, ht, z, 3.1, .12, 3.1, i % 2 ? cyan : violet, 1);
+        }
+        for (const o of obstacles) {
+            box(o.x, o.h / 2, o.z, o.w, o.h, o.d, [.10, .16, .24]);
+            box(o.x, o.h + .03, o.z, o.w + .13, .12, o.d + .13, [.16, .26, .34]);
+            for (let s of [-1, 1]) {
+                box(o.x + s * (o.w / 2 + .015), o.h * .76, o.z, .04, .06, o.d, cyan, 1);
+                box(o.x, o.h * .76, o.z + s * (o.d / 2 + .015), o.w, .06, .04, cyan, 1);
+                box(o.x + s * (o.w / 2 - .18), o.h * .42, o.z + o.d / 2 + .02, .09, o.h * .45, .05, violet, 1);
+            }
+            box(o.x, .06, o.z, o.w + .3, .12, o.d + .3, [.13, .22, .29]);
+        }
+        for (let i = 0; i < 4; i++) {
+            let a = time * .8 + i * Math.PI / 2;
+            box(Math.cos(a) * 2, .025, Math.sin(a) * 2, .22, .055, .22, cyan, 1, a);
+        }
+        for (let a of pickups) {
+            let y = .35 + Math.sin(time * 4 + a.x) * .12;
+            orb(a.x, y, a.z, .55, .55, .55, [.18, 1, .43], 1);
+            box(a.x, y, a.z, .12, .75, .12, [.63, 1, .73], 1, time);
+            box(a.x, y, a.z, .75, .12, .12, [.63, 1, .73], 1, time);
+        }
+        for (let a of enemies) {
+            let s = a.size, x = a.x, y = a.y, z = a.z, r = Math.atan2(player.x - x, player.z - z), c = a.flash > 0 ? [1, 1, 1] : a.type === 'fast' ? violet : a.type === 'tank' ? gold : a.type === 'boss' ? [1, .2, .08] : pink;
+            orb(x, y, z, s, s * .75, s, steel);
+            box(x, y, z, s * .72, s * .55, s * .72, [.13, .19, .27], 0, r);
+            let fx = Math.sin(r), fz = Math.cos(r);
+            orb(x + fx * s * .43, y + .02, z + fz * s * .43, s * .45, s * .33, s * .45, c, 1);
+            for (let side of [-1, 1]) {
+                let xx = x + Math.cos(r) * s * .7 * side, zz = z - Math.sin(r) * s * .7 * side;
+                box(xx, y - .06, zz, s * .46, s * .25, s * .64, [.16, .21, .30], 0, r);
+                box(xx, y - .20, zz, s * .37, .075, s * .5, c, 1, r);
+                box(xx, y + .14, zz, s * .34, .05, s * .56, c, 1, r);
+            }
+            box(x, y + s * .65, z, s, .055, .09, [.20, .08, .14], 1, r);
+            box(x, y + s * .65 + .01, z, s * a.hp / a.max, .06, .10, c, 1, r);
+            if (a.type === 'boss')
+                orb(x, y + .83, z, .40, .4, .4, gold, 1);
+        }
+        for (let a of particles)
+            box(a.x, a.y, a.z, a.size, a.size, a.size, a.col, 1, time * 3);
+        for (let s of shots)
+            beam(s.a, s.b, s.col);
+        if (soft)
+            flushSoft();
+        if (state !== 'menu') { // render a genuine first-person weapon in camera space, clear depth to keep it foreground
+            gl.clear(gl.DEPTH_BUFFER_BIT);
+            let gp = perspective(73 * Math.PI / 180, w / h, .04, 10);
+            gl.uniformMatrix4fv(U.VP, false, gp);
+            gl.uniform3fv(U.Eye, [0, 0, 0]);
+            if (soft) {
+                softVP = gp;
+                softEye = [0, 0, 0];
+            }
+            let k = gunKick * .7, b = (settings.bob ? Math.sin(player.bob) * .013 : 0), x = .29, y = -.24 + b, z = -.65 + k;
+            box(x, y, z, .19, .19, .55, [.15, .21, .30]);
+            box(x, y + .05, z - .16, .15, .12, .47, [.24, .32, .40]);
+            box(x, y + .11, z - .08, .08, .035, .28, cyan, 1);
+            box(x, y - .04, z + .19, .13, .20, .16, [.07, .09, .14]);
+            box(x, y + .035, z - .41, .10, .10, .17, [.12, .19, .24]);
+            box(x, y + .035, z - .50, .12, .12, .065, cyan, 1);
+            box(x - .1, y, z, .02, .06, .24, cyan, 1);
+            if (gunKick > .12)
+                orb(x, y + .035, z - .55, .22, .22, .33, gold, 1);
+            if (soft)
+                flushSoft();
+        }
+    }
+    // A capped simulation step prevents large jumps after a background tab resumes.
+    function loop(now) { let dt = clamp((now - last) / 1000, 0, .05); last = now; update(dt); render(); requestAnimationFrame(loop); }
+    requestAnimationFrame(loop);
+    // 10. Desktop controls. WASD moves relative to yaw, never pitch. Mouse movement
+    // uses relative deltas under pointer lock and does NOT depend on a pressed button.
+    // If capture fails, ordinary movement over the canvas still turns the camera.
+    $('start').onclick = newRun;
+    $('restart').onclick = newRun;
+    $('restartPause').onclick = newRun;
+    $('resume').onclick = resume;
+    $('pauseBtn').onclick = () => pause();
+    $('quitPause').onclick = mainMenu;
+    $('quitEnd').onclick = mainMenu;
+    $('settingsMenu').onclick = showSettings;
+    $('settingsPause').onclick = showSettings;
+    $('settingsBack').onclick = closeSettings;
+    $('resetSettings').onclick = () => { settings = { ...defaults }; saveSettings(); };
+    for (const k of ['sensitivity', 'fov', 'volume'])
+        $(k).oninput = () => { settings[k] = Number($(k).value); saveSettings(); };
+    $('difficulty').onchange = () => { settings.difficulty = $('difficulty').value; saveSettings(); };
+    $('invert').onchange = () => { settings.invert = $('invert').checked; saveSettings(); };
+    $('bobSetting').onchange = () => { settings.bob = $('bobSetting').checked; saveSettings(); };
+    $('fullscreen').onclick = async () => { try {
+        if (document.fullscreenElement)
+            await document.exitFullscreen();
+        else
+            await document.documentElement.requestFullscreen();
+    }
+    catch {
+        $('err').textContent = 'Fullscreen is unavailable in this browser preview.';
+    } };
+    $('menuBest').textContent = 'PERSONAL BEST · ' + best;
+    syncSettings();
+    window.addEventListener('keydown', e => { if (state === 'settings') {
+        if (e.code === 'Escape')
+            closeSettings();
+        return;
+    } if (state !== 'play' && state !== 'pause')
+        return; if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code))
+        e.preventDefault(); if (e.repeat)
+        return; if (e.code === 'Escape' || e.code === 'KeyP') {
+        if (state === 'play')
+            pause();
+        else if (state === 'pause' && e.code === 'KeyP')
+            resume();
+        return;
+    } if (state !== 'play')
+        return; keys[e.code] = true; if (e.code === 'KeyR')
+        reload(); if (['ShiftLeft', 'ShiftRight', 'Space'].includes(e.code))
+        dash(); });
+    window.addEventListener('keyup', e => keys[e.code] = false);
+    let wasLocked = false;
+    document.addEventListener('pointerlockchange', () => { const locked = document.pointerLockElement === canvas; lockPending = false; freeMouse = null; setLookStatus(); if (wasLocked && !locked && state === 'play')
+        pause('Mouse released. Click Resume to capture it again.'); wasLocked = locked; if (locked && state !== 'play')
+        releaseLock(); });
+    document.addEventListener('pointerlockerror', () => { lockPending = false; setLookStatus(); });
+    // Mouse deltas are physical input, not velocity: never multiply them by frame time.
+    function aim(dx, dy) { if (state !== 'play' || !Number.isFinite(dx) || !Number.isFinite(dy))
+        return; const sensitivity = .0022 * settings.sensitivity; player.yaw = (player.yaw + dx * sensitivity) % (Math.PI * 2); player.pitch = clamp(player.pitch - dy * sensitivity * (settings.invert ? -1 : 1), -1.45, 1.45); }
+    document.addEventListener('mousemove', e => { if (state !== 'play' || touch)
+        return; if (document.pointerLockElement === canvas) {
+        aim(e.movementX, e.movementY);
+        return;
+    } if (e.target !== canvas) {
+        freeMouse = null;
+        return;
+    } if (freeMouse)
+        aim(e.clientX - freeMouse[0], e.clientY - freeMouse[1]); freeMouse = [e.clientX, e.clientY]; });
+    canvas.addEventListener('mouseleave', () => { freeMouse = null; if (document.pointerLockElement !== canvas)
+        shooting = false; });
+    canvas.addEventListener('mousedown', e => { if (state === 'play' && !touch && e.button === 0) {
+        e.preventDefault();
+        shooting = true;
+        fire();
+        if (document.pointerLockElement !== canvas)
+            requestLock();
+    } });
+    document.addEventListener('mouseup', e => { if (e.button === 0)
+        shooting = false; });
+    window.addEventListener('blur', () => { if (state === 'play')
+        pause('Game lost focus.');
+    else
+        resetInput(); });
+    document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play')
+        pause('Game tab is hidden.'); });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    // Touch: independent look drag, movement joystick and fire/dash/reload buttons.
+    let aimId = null, prev = [0, 0];
+    canvas.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && state === 'play') {
+        aimId = e.pointerId;
+        prev = [e.clientX, e.clientY];
+        canvas.setPointerCapture(e.pointerId);
+    } });
+    canvas.addEventListener('pointermove', e => { if (e.pointerId === aimId) {
+        aim((e.clientX - prev[0]) * 1.6, (e.clientY - prev[1]) * 1.6);
+        prev = [e.clientX, e.clientY];
+    } });
+    for (let ev of ['pointerup', 'pointercancel'])
+        canvas.addEventListener(ev, e => { if (e.pointerId === aimId)
+            aimId = null; });
+    let joyId = null;
+    // Map touch displacement to a normalized virtual movement stick.
+    function setJoy(e) { let r = $('joystick').getBoundingClientRect(), x = (e.clientX - r.left - r.width / 2) / 35, y = (e.clientY - r.top - r.height / 2) / 35, l = Math.max(1, Math.hypot(x, y)); joy = [x / l, y / l]; $('stick').style.transform = `translate(${joy[0] * 32}px,${joy[1] * 32}px)`; }
+    $('joystick').addEventListener('pointerdown', e => { joyId = e.pointerId; $('joystick').setPointerCapture(joyId); setJoy(e); });
+    $('joystick').addEventListener('pointermove', e => { if (e.pointerId === joyId)
+        setJoy(e); });
+    for (let ev of ['pointerup', 'pointercancel'])
+        $('joystick').addEventListener(ev, e => { joyId = null; joy = [0, 0]; $('stick').style.transform = ''; });
+    $('fire').addEventListener('pointerdown', e => { e.preventDefault(); $('fire').setPointerCapture(e.pointerId); shooting = true; fire(); });
+    for (let ev of ['pointerup', 'pointercancel'])
+        $('fire').addEventListener(ev, () => shooting = false);
+    $('dash').addEventListener('pointerdown', e => { e.preventDefault(); dash(); });
+    $('reload').addEventListener('pointerdown', e => { e.preventDefault(); reload(); });
+})();
+</script></body></html>
