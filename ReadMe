@@ -1,0 +1,103 @@
+# NULL//SHIFT
+
+**A 3D neon survival FPS | Version 2.1**  
+**Developed by Amir Dewan**
+
+NULL//SHIFT is a browser-based first-person survival shooter set inside a futuristic containment facility. The containment grid has failed, and the arena is being overrun by rogue machines. Survive six increasingly difficult waves, upgrade your pulse rifle and defeat the final boss, Omega.
+
+The game is built using vanilla JavaScript, HTML and CSS, with a custom WebGL renderer and a software-rendering fallback. It runs directly in the browser without a game engine, external libraries or asset downloads.
+
+## Features
+
+- First-person 3D combat in a neon-lit arena with obstacles and cover.
+- Six enemy waves, four enemy types and a final boss encounter.
+- Relative mouse aiming with Pointer Lock, unlimited horizontal rotation and raw mouse input where supported.
+- Camera-relative WASD movement, dash ability, reload mechanics and automatic weapon upgrades.
+- Health pickups, enemy radar, combat effects and generated audio.
+- Three difficulty settings: Recruit, Operator and Nightmare.
+- Adjustable mouse sensitivity, vertical field of view, inverted aiming, camera bob and audio volume.
+- Score, accuracy, survival time, boss health and locally saved personal bests.
+- Main menu, pause, restart, victory and defeat screens.
+- Touch controls for compatible devices.
+
+## Getting started
+
+1. Download or clone this repository.
+2. Open `index.html` in a modern desktop browser, preferably Chrome, Edge or Opera.
+3. Click **Enter the Grid** to capture your mouse and begin playing.
+
+No installation, package manager or build process is required. The game can also be played offline.
+
+For a local development server, run the following command from the repository directory (requires Python 3):
+
+```bash
+python -m http.server 8000
+```
+
+Open `http://localhost:8000` in your browser.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| W / A / S / D | Move forward / strafe left / move backward / strafe right |
+| Mouse | Look and aim |
+| Left mouse button | Fire (hold for continuous fire) |
+| R | Reload |
+| Shift / Space | Dash |
+| Esc | Release mouse and pause |
+| P | Pause / attempt to resume |
+| Arrow keys | Alternative camera controls |
+| F | Alternative fire control |
+
+On touch-enabled devices, use the on-screen joystick to move, drag the view to aim, and use the fire, dash and reload buttons.
+
+### Mouse capture and troubleshooting
+
+Desktop gameplay requires the browser's Pointer Lock API. The mouse cursor is hidden while captured, allowing continuous rotation without hitting the edge of the screen. The game pauses when capture is lost. Click **Resume / Capture Mouse** to continue.
+
+If capture fails, open the game directly in a supported browser rather than an embedded file preview. Raw mouse input is requested where available; standard Pointer Lock is used otherwise. Fullscreen is optional. Settings and high scores are saved locally when browser storage is available.
+
+## Technical overview
+
+| Technology | Purpose |
+| --- | --- |
+| HTML5 | Game canvas, menus and HUD |
+| CSS3 | Interface, visual effects and responsive layout |
+| Vanilla JavaScript | Game loop, movement, combat, enemy AI and state management |
+| WebGL | Hardware-accelerated 3D rendering |
+| Canvas 2D | Software-rendered projection fallback |
+| Pointer Lock API | Relative first-person mouse input |
+| Web Audio API | Procedurally generated sound effects |
+| localStorage | Persistent settings and personal bests |
+
+The source is organised into commented sections covering rendering, geometry and mathematics, arena construction, game state, collision detection, combat, simulation, the HUD and desktop/touch input. Everything is self-contained in a single HTML file, making the project easy to run, study and modify.
+
+## Repository structure
+
+```text
+NULLSHIFT/
+├── index.html    # Complete game and commented source code
+└── README.md     # Project documentation
+```
+
+## Hosting on GitHub Pages
+
+1. Upload `index.html` and `README.md` to the root of your GitHub repository.
+2. In the repository, open **Settings → Pages**.
+3. Under **Build and deployment**, select **Deploy from a branch**.
+4. Select your default branch (usually `main`) and `/ (root)`, then save.
+5. When deployment completes, open the published URL shown in the Pages settings.
+
+## Development status
+
+Version 2.1 is a playable prototype. It prioritises first-person controls, self-contained browser rendering and wave-based combat. Browser and hardware compatibility can vary.
+
+Potential future improvements include additional maps, more weapons, a larger variety of enemy behaviours, richer 3D models, performance optimisation and a campaign mode.
+
+## Credits
+
+**Amir Dewan — Developer**
+
+Built with AI-assisted development. No external game engine or asset packs are required to run this version.
+
